@@ -1,0 +1,17 @@
+{
+  "pdf_folder": "Datafiles",
+  "index_dir": "faiss_index",
+  "processed_file": "processed.txt",
+  "chunk_size": 1600,
+  "chunk_overlap": 300,
+  "min_chunk_length": 0,
+  "embedding_api_url": "http://77.37.126.131:8082/v1/embeddings",
+  "embedding_model_name": "Qwen/Qwen3-Embedding-8B",
+  "api_key": "hf-1234567",
+  "reranker_model_name": "BAAI/bge-reranker-base",
+  "device": "cpu",
+  "max_retries": 3,
+  "initial_timeout": 60,
+  "backoff_factor": 2,
+  "batch_size": 15
+}

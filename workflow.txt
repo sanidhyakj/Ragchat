@@ -1,0 +1,144 @@
+loading.py – PDF Indexing Pipeline Summary
+
+Purpose:
+Automatically processes PDF files to create a searchable vector database using FAISS and LangChain.
+
+Workflow:
+
+    Config & Logging: Loads settings from config_load.json, logs to file and console.
+
+    PDF Processing: Extracts text from new PDFs (via PyMuPDF), converts to LangChain Documents.
+
+    Text Chunking: Splits text using RecursiveCharacterTextSplitter; filters short chunks.
+
+    Embedding: Generates embeddings via external API using a custom wrapper with retry logic.
+
+    Indexing: Stores embeddings in a FAISS index; saves index and updates processed PDF list.
+
+Key Tools:
+FAISS, LangChain, HuggingFace Transformers, PyMuPDF, external embedding API, logging.
+
+Why It’s Useful:
+Enables scalable, semantic search over PDFs—ideal for RAG systems, internal document search, and knowledge management.
+
+
+
+
+
+
+
+
+
+
+fetch.py 
+Purpose:
+Enables question-answering over indexed PDFs using semantic search, reranking, summarization, and a remote LLM.
+
+Workflow:
+
+    Configuration & Logging: Loads settings from config_fetch.json; logs for monitoring and debugging.
+
+    LLM Integration: Custom wrapper sends prompts to a remote LLM API.
+
+    Prompting: Instructs the LLM to answer only using the retrieved context.
+
+    Vector Search: Loads FAISS index (from loading.py) for semantic retrieval of relevant document chunks.
+
+    Reranking: Applies a transformer-based model to rank and refine retrieved chunks.
+
+    Token Management: Estimates token usage to decide whether summarization is needed.
+
+    Summarization Modes:
+
+        Map-Reduce: Summarize each chunk, then combine.
+
+        Refine: Incrementally update a summary.
+
+        Hierarchical: Summarize in multiple stages.
+
+    Answer Generation: Sends question and context to LLM, returns a clean answer with source attribution.
+
+    CLI Interface: Allows users to interactively ask questions via terminal.
+
+Key Technologies:
+FAISS, LangChain, HuggingFace Transformers, remote LLM API, summarization strategies.
+
+
+
+
+
+
+Smart PDF Assistant – app.py Overview
+Purpose
+
+app.py serves as the front-end Streamlit interface for your AI-powered PDF assistant. It allows users to chat with PDF documents through a simple question-answer format, powered by your backend retrieval and LLM system.
+ Key Features
+✅ User Interaction
+
+    Interactive chat UI for asking questions about uploaded/indexed PDFs.
+
+    Users can view source documents and pages used to answer each query.
+
+    No technical knowledge needed—just type and chat.
+
+⚙️ Workflow
+
+    Streamlit Page Setup
+
+        Configures page title, layout, and session state (e.g., chat history, session ID).
+
+    Custom Styling
+
+        Adds CSS and JavaScript for enhanced UI and auto-scrolling.
+
+    Sidebar Tools
+
+        Toggle source visibility, view chat stats, and clear chat history.
+
+    Chat Window
+
+        Displays chat messages from both user and assistant, with sources if enabled.
+
+    Input Handling
+
+        Captures user questions and adds them to history.
+
+    Answer Generation
+
+        Calls answer_query() from fetch.py to get responses.
+
+        Handles and displays backend errors gracefully.
+
+
+
+
+
+🔄 clear.py: Database Reset Utility for PDF Assistant
+
+Purpose:
+A simple utility script designed to reset the database of your PDF assistant by removing the FAISS index and processed file logs.
+🎯 Goal
+
+Provide a quick and controlled way to clear all indexed data and start fresh, especially useful for:
+
+    Troubleshooting
+
+    Re-indexing documents
+
+    Testing new data
+
+⚙️ How It Works
+
+    Command Verification:
+
+        The script executes the reset only if the user enters the keyword "lol" (case-insensitive).
+
+        Prevents accidental data deletion.
+
+    FAISS Index Removal:
+
+        Deletes the faiss_index directory (removes all stored vector data).
+
+    Processed Files Cleanup:
+
+        Deletes the processed.txt file (removes the list of previously indexed PDFs).
